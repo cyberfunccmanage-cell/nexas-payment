@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Revolto — Move Money Fastly</title>
+    <!-- Google Fonts & Lucide Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <!-- Supabase JS Client library -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <style>
+        :root {
+            /* Revolut Dark Background */
+            --bg-gradient: radial-gradient(circle at 10% 40%, #0c1b30 0%, #060a12 60%, #03050a 100%);
+            
+            /* Input Surface */
+            --surface-input: #1c2533;
+            --surface-input-hover: #242f40;
+            --border-color: rgba(255, 255, 255, 0.05);
+            --border-focus: #3b82f6;
+            
+            /* Typography */
+            --text-heading: #ffffff;
+            --text-body: #94a3b8;
+            --text-muted: #64748b;
+
+            /* States */
+            --error-color: #f87171;
+            --error-bg: rgba(239, 68, 68, 0.12);
+
+            /* Geometry */
+            --radius-lg: 14px;
+            --radius-md: 12px;
+            --transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 16px;
+            color: var(--text-body);
+        }
+
+        .checkout-container {
+            width: 100%;
+            max-width: 440px;
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            position: relative;
+            margin: auto 0;
+        }
+
+        /* Header Navigation */
+        .header-nav {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 24px;
+            position: relative;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.35rem;
+            color: var(--text-heading);
+            letter-spacing: -0.3px;
+        }
+
+        .brand-icon {
+            width: 32px;
+            height: 32px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #ffffff;
+        }
+
+        .user-account-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-color);
+            padding: 6px 12px 6px 6px;
+            border-radius: 99px;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .user-account-badge:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .user-avatar-circle {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #2a384e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-heading);
+        }
+
+        .user-label-text {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-heading);
+        }
+
+        .step-progress {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 28px;
+        }
+
+        .progress-bar {
+            height: 3px;
+            flex: 1;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            transition: var(--transition-smooth);
+        }
+
+        .progress-bar.active {
+            background: #3b82f6;
+        }
+
+        /* Hero Amount Section */
+        .amount-hero-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 28px;
+            position: relative;
+        }
+
+        .amount-send-label {
+            align-self: flex-start;
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+            letter-spacing: -0.1px;
+        }
+
+        .amount-input-row {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            position: relative;
+            width: 100%;
+        }
+
+        .currency-symbol-hero {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text-heading);
+            line-height: 1;
+        }
+
+        .amount-hero-input {
+            background: transparent !important;
+            border: none !important;
+            box-shadow: none !important;
+            outline: none !important;
+            font-size: 3.2rem !important;
+            font-weight: 800 !important;
+            color: var(--text-heading) !important;
+            width: 180px;
+            text-align: left;
+            padding: 0 !important;
+            height: auto !important;
+        }
+
+        .amount-hero-input::-webkit-outer-spin-button,
+        .amount-hero-input::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .amount-hero-input[type=number] {
+            -moz-appearance: textfield;
+        }
+
+        .currency-select-wrapper {
+            margin-top: 10px;
+        }
+
+        .currency-dropdown-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 99px;
+            color: var(--text-heading);
+            font-weight: 700;
+            font-size: 0.85rem;
+            padding: 6px 14px;
+            outline: none;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .currency-dropdown-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .currency-dropdown-btn option {
+            background: #121924;
+            color: #ffffff;
+        }
+
+        .step-panel {
+            display: none;
+            animation: fadeIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        .step-panel.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            position: relative;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            position: relative;
+        }
+
+        .form-group.full-width {
+            grid-column: span 2;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        input:not(.amount-hero-input), select:not(.currency-dropdown-btn) {
+            width: 100%;
+            height: 52px;
+            padding: 0 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-heading);
+            background: var(--surface-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            outline: none;
+            transition: var(--transition-smooth);
+        }
+
+        input::placeholder {
+            color: #64748b;
+        }
+
+        input:hover:not(.amount-hero-input), select:hover:not(.currency-dropdown-btn) {
+            background: var(--surface-input-hover);
+        }
+
+        input:focus:not(.amount-hero-input), select:focus:not(.currency-dropdown-btn) {
+            background: #202b3c;
+            border-color: var(--border-focus);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.2);
+        }
+
+        input.error, select.error {
+            border-color: var(--error-color) !important;
+            background: var(--error-bg) !important;
+        }
+
+        .error-message {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: var(--error-color);
+            display: none;
+            margin-top: 2px;
+            padding-left: 4px;
+        }
+
+        .error-message.visible {
+            display: block;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 18px 0 6px 0;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            accent-color: #3b82f6;
+            cursor: pointer;
+        }
+
+        .checkbox-label {
+            font-size: 0.85rem;
+            color: var(--text-body);
+            font-weight: 500;
+        }
+
+        #billing-fields-wrapper {
+            margin-top: 14px;
+            padding-top: 14px;
+            border-top: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        #billing-fields-wrapper.hidden {
+            display: none;
+        }
+
+        .card-type-badge {
+            position: absolute;
+            right: 14px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            color: var(--text-heading);
+            pointer-events: none;
+        }
+
+        .security-banner {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.82rem;
+            color: var(--text-body);
+            margin-bottom: 20px;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 24px;
+        }
+
+        .btn {
+            height: 52px;
+            border-radius: var(--radius-lg);
+            font-size: 1rem;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            cursor: pointer;
+            border: none;
+            transition: var(--transition-smooth);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: #ffffff;
+            color: #060a12;
+            box-shadow: 0 4px 20px rgba(255, 255, 255, 0.12);
+        }
+
+        .btn-primary:hover {
+            background: #e2e8f0;
+        }
+
+        .btn-secondary {
+            background: var(--surface-input);
+            color: var(--text-heading);
+            border: 1px solid var(--border-color);
+            width: 35%;
+        }
+
+        .btn-secondary:hover {
+            background: var(--surface-input-hover);
+        }
+
+        /* Processing View */
+        .processing-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 36px 0;
+            text-align: center;
+        }
+
+        .spinner-ring {
+            width: 56px;
+            height: 56px;
+            border: 3px solid rgba(255, 255, 255, 0.08);
+            border-top: 3px solid #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.75s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .processing-title {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 6px;
+        }
+
+        .processing-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Failure Screen */
+        .status-screen {
+            text-align: center;
+            padding: 16px 0;
+        }
+
+        .status-icon.failure {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--error-bg);
+            color: var(--error-color);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 18px;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.4); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .status-title {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--text-heading);
+            margin-bottom: 8px;
+        }
+
+        .status-desc {
+            font-size: 0.88rem;
+            color: var(--text-muted);
+            margin-bottom: 24px;
+            line-height: 1.5;
+        }
+
+        /* MODAL POPUP */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(3, 5, 10, 0.88);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 10000;
+            opacity: 0;
+            pointer-events: none;
+            transition: var(--transition-smooth, all 0.3s ease);
+            padding: 16px;
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal-card {
+            width: 100%;
+            max-width: 410px;
+            background: #0d1522;
+            border-radius: 20px;
+            padding: 28px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 30px 60px rgba(0, 0, 0, 0.7);
+            transform: scale(0.92);
+            transition: var(--transition-smooth, all 0.3s ease);
+        }
+
+        .modal-overlay.active .modal-card {
+            transform: scale(1);
+        }
+
+        .modal-header {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .modal-brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--text-heading, #ffffff);
+            margin-bottom: 6px;
+        }
+
+        .modal-tagline {
+            font-size: 0.78rem;
+            color: #3b82f6;
+            font-weight: 600;
+            margin-bottom: 16px;
+            letter-spacing: -0.1px;
+        }
+
+        .modal-title {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--text-heading, #ffffff);
+            margin-bottom: 2px;
+        }
+
+        /* FOOTER NOTICE */
+        .checkout-footer-notice {
+            width: 100%;
+            max-width: 440px;
+            margin-top: 40px;
+            text-align: left;
+            font-size: 0.75rem;
+            color: #64748b;
+            line-height: 1.6;
+        }
+
+        .footer-lang {
+            font-weight: 600;
+            color: #94a3b8;
+            margin-bottom: 6px;
+        }
+
+        .footer-paragraph {
+            margin-bottom: 8px;
+        }
+
+        .footer-link {
+            color: #3b82f6;
+            text-decoration: none;
+        }
+
+        .footer-link:hover {
+            text-decoration: underline;
+        }
+
+        /* RESPONSIVE MEDIA QUERIES */
+        @media (max-width: 480px) {
+            .form-grid { grid-template-columns: 1fr; }
+            .form-group.full-width { grid-column: span 1; }
+            .button-group { flex-direction: column; }
+            .btn-secondary { width: 100%; }
+        }
+
+        /* STRICT ABSOLUTE OVERLAY FIX FOR DYNAMIC DROPDOWNS */
+        .custom-select-wrapper {
+            position: relative !important;
+            width: 100% !important;
+            z-index: 10;
+        }
+
+        .custom-select-wrapper:focus-within,
+        .custom-select-wrapper.active,
+        .custom-select-wrapper.open {
+            z-index: 99999 !important;
+        }
+
+        .custom-select-trigger {
+            width: 100%;
+            height: 52px;
+            padding: 0 16px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            color: var(--text-heading);
+            background: var(--surface-input);
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-md);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: var(--transition-smooth);
+        }
+
+        .custom-select-trigger.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .custom-select-panel {
+            display: none;
+            position: absolute !important;
+            top: calc(100% + 6px) !important;
+            left: 0 !important;
+            right: 0 !important;
+            width: 100% !important;
+            z-index: 999999 !important;
+            background: #111a28 !important;
+            border: 1px solid #28364d !important;
+            border-radius: 12px !important;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.9) !important;
+            box-sizing: border-box !important;
+            padding: 8px !important;
+        }
+
+        .custom-select-panel.open {
+            display: block !important;
+        }
+
+        .custom-select-search {
+            width: 100%;
+            height: 40px !important;
+            margin-bottom: 8px;
+            padding: 0 12px !important;
+            font-size: 0.88rem !important;
+            background: #1c2533 !important;
+            border: 1px solid var(--border-color) !important;
+            border-radius: 8px !important;
+            color: #fff !important;
+        }
+
+        .custom-select-options {
+            list-style: none;
+            max-height: 180px;
+            overflow-y: auto;
+            margin: 0;
+            padding: 0;
+        }
+
+        .custom-select-option {
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            color: var(--text-body);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .custom-select-option:hover, .custom-select-option.selected {
+            background: #202b3c;
+            color: var(--text-heading);
+        }
+
+        .custom-select-option.no-result {
+            color: var(--text-muted);
+            cursor: default;
+        }
+
+        .form-group, .form-grid {
+            overflow: visible !important;
+        }
+
+        /* Ambient Background Glow Base */
+.ambient-light-1,
+.ambient-light-2 {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+    will-change: transform, opacity;
+}
+
+/* Light 1: Top Left Teal/Cyan Glow */
+.ambient-light-1 {
+    top: -10%;
+    left: -10%;
+    width: 500px;
+    height: 500px;
+    background: radial-gradient(circle, rgba(20, 184, 166, 0.6), transparent 70%);
+    animation: breatheLight1 8s ease-in-out infinite alternate;
+}
+
+/* Light 2: Bottom Right Violet/Blue Glow */
+.ambient-light-2 {
+    bottom: -10%;
+    right: -10%;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(99, 102, 241, 0.5), transparent 70%);
+    animation: breatheLight2 10s ease-in-out infinite alternate;
+}
+
+/* Breathing Keyframes */
+@keyframes breatheLight1 {
+    0% {
+        transform: scale(1) translate(0, 0);
+        opacity: 0.25;
+    }
+    50% {
+        transform: scale(1.25) translate(30px, 20px);
+        opacity: 0.45;
+    }
+    100% {
+        transform: scale(0.95) translate(-15px, -10px);
+        opacity: 0.30;
+    }
+}
+
+@keyframes breatheLight2 {
+    0% {
+        transform: scale(1) translate(0, 0);
+        opacity: 0.30;
+    }
+    50% {
+        transform: scale(1.3) translate(-40px, -25px);
+        opacity: 0.50;
+    }
+    100% {
+        transform: scale(1) translate(20px, 15px);
+        opacity: 0.25;
+    }
+}
+    </style>
+</head>
+<body>
+<div class="ambient-light-1"></div>
+    <div class="ambient-light-2"></div>
+    <div class="checkout-container">
+        <!-- Header Navigation -->
+        <div class="header-nav">
+            <div class="brand-logo">
+                
+                Revolto
+            </div>
+            
+            <div class="user-account-badge" id="btn-user-badge">
+                <div class="user-avatar-circle">
+                    <i data-lucide="user" style="width:15px; height:15px;"></i>
+                </div>
+                <span class="user-label-text" id="user-badge-label">User</span>
+            </div>
+        </div>
+
+        <!-- Hero Amount Section -->
+        <div class="amount-hero-wrapper">
+            <span class="amount-send-label">How much do you want to send?</span>
+            <div class="amount-input-row">
+                <span class="currency-symbol-hero" id="currency-symbol-label">£</span>
+                <input type="number" id="amount" class="amount-hero-input" placeholder="0" step="0.01" min="0.01" required>
+            </div>
+            <div class="currency-select-wrapper">
+                <select id="currency" class="currency-dropdown-btn">
+                    <option value="GBP" data-symbol="£">🇬🇧 GBP ▾</option>
+                    <option value="USD" data-symbol="$">🇺🇸 USD ▾</option>
+                    <option value="EUR" data-symbol="€">🇪🇺 EUR ▾</option>
+                    <option value="CAD" data-symbol="CA$">🇨🇦 CAD ▾</option>
+                </select>
+            </div>
+            <span class="error-message" id="err-amount">Valid amount required</span>
+        </div>
+
+        <!-- Step Indicator -->
+        <div class="step-progress">
+            <div class="progress-bar active" id="bar-step-1"></div>
+            <div class="progress-bar" id="bar-step-2"></div>
+        </div>
+
+        <div class="checkout-body">
+            
+            <!-- STEP 1: CUSTOMER DETAILS -->
+            <div class="step-panel active" id="step-1">
+                <form id="form-step-1" novalidate>
+                    <div class="form-grid">
+
+                        <div class="form-group full-width">
+                            <input type="text" id="fullname" placeholder="Full name" required>
+                            <span class="error-message" id="err-fullname">Full name is required</span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <input type="email" id="email" placeholder="Email address" required>
+                            <span class="error-message" id="err-email">Valid email is required</span>
+                        </div>
+
+                        <div class="form-group full-width">
+                            <input type="tel" id="phone" placeholder="Phone number" required>
+                            <span class="error-message" id="err-phone">Phone number is required</span>
+                        </div>
+
+                        <!-- Residential Country (Full Width Custom Dropdown) -->
+                        <div class="form-group full-width">
+                            <div id="country-dropdown" class="custom-select-wrapper"></div>
+                            <input type="hidden" id="country" name="country">
+                            <span class="error-message" id="err-country">Please select country</span>
+                        </div>
+
+                        <!-- Residential City (Full Width Custom Dropdown) -->
+                        <div class="form-group full-width">
+                            <div id="city-dropdown" class="custom-select-wrapper"></div>
+                            <input type="hidden" id="city" name="city">
+                            <span class="error-message" id="err-city">Please select city</span>
+                        </div>
+
+                        <!-- Postcode (Full Width) -->
+                        <div class="form-group full-width">
+                            <input type="text" id="postal_code" placeholder="Postcode" required>
+                            <span class="error-message" id="err-postal">Postcode is required</span>
+                        </div>
+
+                        <!-- Residential Address (Full Width) -->
+                        <div class="form-group full-width">
+                            <input type="text" id="address" placeholder="Residential address" required>
+                            <span class="error-message" id="err-address">Address is required</span>
+                        </div>
+                    </div>
+
+                    <label class="checkbox-group" style="margin-top:15px; margin-bottom:15px; display:flex; align-items:center; gap:8px;">
+                        <input type="checkbox" id="same-as-residential" checked>
+                        <span class="checkbox-label">Billing address same as residential</span>
+                    </label>
+
+                    <!-- Billing Fields Section -->
+                    <div id="billing-fields-wrapper" class="hidden">
+                        <div class="form-grid">
+                            <div class="form-group full-width">
+                                <div id="billing-country-dropdown" class="custom-select-wrapper"></div>
+                                <input type="hidden" id="billing_country" name="billing_country">
+                                <span class="error-message" id="err-billing-country">Please select billing country</span>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <div id="billing-city-dropdown" class="custom-select-wrapper"></div>
+                                <input type="hidden" id="billing_city" name="billing_city">
+                                <span class="error-message" id="err-billing-city">Please select billing city</span>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <input type="text" id="billing_postal_code" placeholder="Billing Postcode">
+                                <span class="error-message" id="err-billing-postal">Postal code is required</span>
+                            </div>
+
+                            <div class="form-group full-width">
+                                <input type="text" id="billing_address" placeholder="Billing Address">
+                                <span class="error-message" id="err-billing-address">Billing address is required</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="button-group" style="margin-top:20px;">
+                        <button type="submit" class="btn btn-primary" id="btn-to-step-2">
+                            Next <i data-lucide="arrow-right" style="width:18px;"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STEP 2: PAYMENT METHOD -->
+            <div class="step-panel" id="step-2">
+                <div class="security-banner">
+                    <i data-lucide="lock" style="width:18px; height:18px; color:#3b82f6;"></i>
+                    <span>Encrypted end-to-end payment processing</span>
+                </div>
+
+                <form id="form-step-2" novalidate>
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <div class="input-wrapper">
+                                <input type="text" id="card_number" placeholder="💳 Card number" maxlength="19" required>
+                                <span class="card-type-badge" id="card-type-display">CARD</span>
+                            </div>
+                            <span class="error-message" id="err-card-number">Valid card number required</span>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <input type="text" id="card_expiry" placeholder="Expiry date" maxlength="5" required>
+                            </div>
+                            <span class="error-message" id="err-card-expiry">Valid MM/YY required</span>
+                        </div>
+
+                        <div class="form-group">
+                            <div class="input-wrapper">
+                                <input type="text" id="card_cvv" placeholder="CVV" maxlength="4" required>
+                            </div>
+                            <span class="error-message" id="err-card-cvv">3 or 4 digits</span>
+                        </div>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="button" class="btn btn-secondary" id="btn-back-to-step-1">
+                            <i data-lucide="arrow-left" style="width:18px;"></i> Back
+                        </button>
+                        <button type="submit" class="btn btn-primary" id="btn-pay-now">
+                            <span id="pay-btn-text">Pay Now</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- STEP 3: PROCESSING VIEW -->
+            <div class="step-panel" id="step-processing">
+                <div class="processing-screen">
+                    <div class="spinner-ring"></div>
+                    <h3 class="processing-title">Processing Transaction</h3>
+                    <p class="processing-desc">Securing payment with Revolto encryption...</p>
+                </div>
+            </div>
+
+            <!-- STEP 4: FAILURE VIEW -->
+            <div class="step-panel" id="step-failure">
+                <div class="status-screen">
+                    <div class="status-icon failure">
+                        <i data-lucide="x-circle" style="width:36px; height:36px;"></i>
+                    </div>
+                    <h2 class="status-title">Payment Failed</h2>
+                    <p class="status-desc" id="failure-error-message">The transaction could not be processed. Please try again or use another payment method.</p>
+
+                    <div class="button-group">
+                        <button class="btn btn-secondary" id="btn-fail-back">
+                            Back
+                        </button>
+                        <button class="btn btn-primary" id="btn-fail-retry">
+                            Try Again
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- MANDATORY SIGN UP MODAL POPUP -->
+    <div class="modal-overlay" id="signup-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <div class="modal-brand">
+                    <div class="brand-icon" style="width:26px; height:26px;"><i data-lucide="zap" style="width:16px;"></i></div>
+                    Revolto
+                </div>
+                <p class="modal-tagline">Fast & secure international transactions, with minimal fees.</p>
+                <h3 class="modal-title">Sign up with mail</h3>
+            </div>
+
+            <form id="form-signup" novalidate>
+                <div class="form-group full-width" style="margin-bottom: 12px;">
+                    <input type="text" id="signup_fullname" placeholder="Full name" required>
+                    <span class="error-message" id="err-signup-fullname">Full name is required</span>
+                </div>
+
+                <div class="form-group full-width" style="margin-bottom: 12px;">
+                    <input type="email" id="signup_email" placeholder="Email address" required>
+                    <span class="error-message" id="err-signup-email">Valid email is required</span>
+                </div>
+
+                <div class="form-group full-width" style="margin-bottom: 20px;">
+                    <input type="password" id="signup_password" placeholder="Password" required>
+                    <span class="error-message" id="err-signup-password">Password must be at least 6 characters</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" id="btn-signup-submit">
+                    <span id="signup-btn-text">Sign Up & Complete Payment</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- English Footer Notice -->
+    <footer class="checkout-footer-notice">
+        <div class="footer-lang">English</div>
+        <p class="footer-paragraph">Payments you make are processed by your payment account provider.</p>
+        <p class="footer-paragraph">Learn how we handle your data in our <a href="#" class="footer-link">Customer Privacy Notice</a>.</p>
+        <p class="footer-paragraph">Revolto Ltd is a company registered in England and Wales (No. 08804411). Revolto Ltd is authorised by the Financial Conduct Authority under the Electronic Money Regulations 2011, Firm Reference 900562.</p>
+    </footer>
+
+    <script src="3rd.js"></script>
+</body>
+</html>
